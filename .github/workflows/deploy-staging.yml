@@ -40,19 +40,26 @@ jobs:
       - name: Upload the site
         run: |
           aws s3 sync . "s3://${{ secrets.STAGING_S3_BUCKET }}" --delete \
-            --exclude ".git/*" --exclude ".github/*" \
+            --exclude ".git/*" --exclude ".github/*" --exclude "deploy.json" \
             --cache-control "public, max-age=300" --no-progress
+          # the version marker is never cached, so the check below reads the real state
+          aws s3 cp deploy.json "s3://${{ secrets.STAGING_S3_BUCKET }}/deploy.json" \
+            --cache-control "no-store" --content-type application/json --no-progress
 
       - name: Clear the CDN cache
         run: |
-          ID=$(aws cloudfront create-invalidation --distribution-id "${{ secrets.STAGING_CLOUDFRONT_ID }}" \
-            --paths '/*' --query Invalidation.Id --output text)
-          aws cloudfront wait invalidation-completed --distribution-id "${{ secrets.STAGING_CLOUDFRONT_ID }}" --id "$ID"
+          aws cloudfront create-invalidation --distribution-id "${{ secrets.STAGING_CLOUDFRONT_ID }}" \
+            --paths '/*' --query Invalidation.Id --output text
 
       - name: Check that staging serves this version
         run: |
+          # the CDN can take a few minutes to drop the old copy; retry for up to 10 minutes
+          for i in $(seq 1 40); do
+            LIVE=$(curl -fsS "$SITE_URL/deploy.json" | python3 -c 'import sys,json; print(json.load(sys.stdin)["sha"])' || true)
+            [ "$LIVE" = "$GITHUB_SHA" ] && break
+            echo "attempt $i: staging has '$LIVE', waiting for $GITHUB_SHA"; sleep 15
+          done
           curl -fsS "$SITE_URL/" -o /dev/null
-          LIVE=$(curl -fsS "$SITE_URL/deploy.json" | python3 -c 'import sys,json; print(json.load(sys.stdin)["sha"])')
           echo "expected $GITHUB_SHA, staging has $LIVE"
           test "$LIVE" = "$GITHUB_SHA"
           {
