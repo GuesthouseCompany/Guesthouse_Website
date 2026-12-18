@@ -1,0 +1,63 @@
+name: Deploy to staging
+
+# Every push to main is published to https://staging.guesthousecompany.com
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # sign in to AWS with a short-lived token (no stored keys)
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://staging.guesthousecompany.com
+
+jobs:
+  deploy:
+    name: Publish to staging
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ secrets.STAGING_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Record which version this is
+        run: |
+          printf '{"sha":"%s","deployed_at":"%s","run":"%s"}\n' \
+            "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$GITHUB_RUN_ID" > deploy.json
+
+      - name: Upload the site
+        run: |
+          aws s3 sync . "s3://${{ secrets.STAGING_S3_BUCKET }}" --delete \
+            --exclude ".git/*" --exclude ".github/*" \
+            --cache-control "public, max-age=300" --no-progress
+
+      - name: Clear the CDN cache
+        run: |
+          ID=$(aws cloudfront create-invalidation --distribution-id "${{ secrets.STAGING_CLOUDFRONT_ID }}" \
+            --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "${{ secrets.STAGING_CLOUDFRONT_ID }}" --id "$ID"
+
+      - name: Check that staging serves this version
+        run: |
+          curl -fsS "$SITE_URL/" -o /dev/null
+          LIVE=$(curl -fsS "$SITE_URL/deploy.json" | python3 -c 'import sys,json; print(json.load(sys.stdin)["sha"])')
+          echo "expected $GITHUB_SHA, staging has $LIVE"
+          test "$LIVE" = "$GITHUB_SHA"
+          {
+            echo "### Staging updated"
+            echo "- Site: $SITE_URL"
+            echo "- Version: \`$GITHUB_SHA\`"
+            echo "- To publish this version to production, run the **Promote staging to production** workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
