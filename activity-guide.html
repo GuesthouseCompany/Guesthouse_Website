@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guesthouse Activity Guide</title>
+<style>
+@font-face{font-family:"Basis Grotesque Pro";src:url(assets/f9dcea103efd.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Basis Grotesque Pro";src:url(assets/f088959b5784.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Noe Text";src:url(assets/2a0a9d268771.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--paper:#f3ece5;--bronze:#916b49;--ink:#333333;--line:rgba(145,107,73,.4);--pitch:.774;--m:clamp(16px,4.4vw,72px);--gap:clamp(16px,1.8vw,28px);
+--serif:"Noe Text",Georgia,serif;--sans:"Basis Grotesque Pro","Helvetica Neue",Arial,sans-serif;
+--t-display:clamp(42px,5.2vw,84px);--t-lead:clamp(19px,1.6vw,24px);--t-body:clamp(15px,1.1vw,17px);--t-label:12px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--bronze);font-family:var(--sans);font-size:var(--t-body);line-height:1.6;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}a{color:inherit}
+.wrap{padding:0 var(--m);max-width:1680px;margin:0 auto}
+.label{font-family:var(--sans);font-weight:700;font-size:var(--t-label);letter-spacing:.2em;text-transform:uppercase;line-height:1.4}
+.sep{opacity:.45;margin:0 .4em}
+.body{font-size:var(--t-body);line-height:1.6;margin:0}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
+.nav-mark svg{height:44px;width:auto;color:var(--bronze)}
+.nav-word{justify-self:center;color:var(--bronze)}.nav-word svg{height:28px;width:auto}
+.nav .btn{justify-self:end}
+.btn{white-space:nowrap;display:inline-block;background:var(--bronze);color:var(--paper);text-decoration:none;font-family:var(--sans);font-size:15px;padding:12px 32px;transition:background-color .3s}
+.btn:hover{background:var(--ink)}
+/* hero */
+.hero{position:relative;height:min(64vh,620px);min-height:420px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,10,.05) 30%,rgba(14,12,10,.6))}
+.hero-copy{position:absolute;left:0;right:0;bottom:clamp(40px,6vw,96px);z-index:1;color:var(--paper)}
+.hero-copy .display{font-family:var(--serif);font-weight:400;font-size:var(--t-display);line-height:1.04;margin:16px 0 0}
+.hero-copy .body{margin-top:16px;max-width:44ch;opacity:.92;font-family:var(--serif);font-size:var(--t-lead);line-height:1.22}
+/* controls */
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:clamp(40px,5vw,80px) 0 clamp(28px,3vw,44px)}
+.ctrl-r{display:flex;gap:16px;flex-wrap:wrap}
+.tabs{display:inline-grid;grid-auto-flow:column;border:1px solid var(--bronze)}
+.tab{white-space:nowrap;appearance:none;background:none;border:0;cursor:pointer;padding:12px 18px;font-family:var(--sans);font-weight:700;font-size:var(--t-label);letter-spacing:.2em;text-transform:uppercase;color:var(--bronze);transition:background-color .3s,color .3s}
+.tab+.tab{border-left:1px solid var(--bronze)}
+.tab.is-on{background:var(--bronze);color:var(--paper)}
+.tab:not(.is-on):hover{color:var(--ink)}
+.tab:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+.count{opacity:.8}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bronze);border-left:1px solid var(--line)}
+.card{padding:clamp(12px,1.2vw,18px);border-right:1px solid var(--line);border-bottom:1px solid var(--line);outline:none;position:relative}
+.card[hidden]{display:none}
+.card-img{position:relative;overflow:hidden;aspect-ratio:4/5;background:#e6ddd3}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card-info{z-index:2;position:absolute;left:0;right:0;bottom:0;background:var(--paper);padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;color:var(--ink);
+  transform:translateY(101%);transition:transform .5s cubic-bezier(.2,.7,.2,1);clip-path:polygon(0 0,calc(100% - 28px) 0,100% calc(28px * var(--pitch)),100% 100%,0 100%)}
+.card-info dl{margin:0;display:grid;gap:4px}
+.card-info dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:5px}
+.card-info dt{color:var(--bronze);flex:none}
+.card-info dd{margin:0;font-family:var(--serif);font-size:15px;text-align:right}
+.card-book{color:var(--bronze)}
+.card:hover .card-info,.card:focus-visible .card-info,.card.is-open .card-info{transform:none}
+.card:hover .card-img img,.card:focus-visible .card-img img{transform:scale(1.04)}
+.card:focus-visible{box-shadow:inset 0 0 0 1px var(--bronze)}
+.card-meta .label{white-space:nowrap}
+.card-meta{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.card-meta .label:first-child{color:var(--ink)}
+.card-s{opacity:.75;text-align:right}
+.card h3{font-family:var(--serif);font-weight:400;font-size:var(--t-lead);line-height:1.18;color:var(--ink);margin:8px 0 0}
+.card-p{margin:6px 0 0;opacity:.8;font-weight:400;letter-spacing:.12em}
+.card.is-in{animation:in .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--j) * 40ms)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.empty{padding:48px 0;font-family:var(--serif);font-size:var(--t-lead);line-height:1.18}
+.ctrl{position:sticky;top:72px;z-index:10;background:var(--paper);padding:20px 0;margin-top:clamp(24px,3vw,48px);border-bottom:1px solid var(--line)}
+.part{margin-top:clamp(56px,6vw,96px)}
+.part-head{display:grid;grid-template-columns:5fr 5fr 2fr;gap:var(--gap);align-items:end;margin-bottom:clamp(24px,2.4vw,36px)}
+.part-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.2vw,52px);line-height:1.08;color:var(--ink);margin:10px 0 0}
+.part-head .count{justify-self:end;opacity:.8}
+.tag{position:absolute;top:12px;left:12px;z-index:1;background:var(--paper);color:var(--bronze);padding:6px 10px;font-size:11px}
+.tag-inc{background:var(--bronze);color:var(--paper)}
+/* more */
+.more{display:grid;grid-template-columns:4fr 8fr;gap:var(--gap);border-top:1px solid var(--bronze);margin-top:clamp(64px,8vw,128px);padding-top:24px}
+.more h2{font-family:var(--serif);font-weight:400;font-size:var(--t-lead);line-height:1.18;color:var(--ink);margin:12px 0 0}
+.more ul{list-style:none;margin:0;padding:0;columns:3;column-gap:var(--gap)}
+.more li{break-inside:avoid;border-bottom:1px solid var(--line);padding:9px 0;font-family:var(--serif);font-size:var(--t-body);color:var(--ink)}
+/* foot */
+.foot{background:var(--ink);color:var(--paper);margin-top:clamp(80px,10vw,160px);padding:clamp(56px,7vw,112px) 0 32px}
+.foot .display{font-family:var(--serif);font-weight:400;font-size:var(--t-display);line-height:1.04;margin:16px 0 32px;max-width:14ch}
+.foot .label{opacity:.75}
+.foot .btn{background:var(--paper);color:var(--ink)}.foot .btn:hover{background:var(--bronze);color:var(--paper)}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid rgba(243,236,229,.25);margin-top:clamp(56px,7vw,112px);padding-top:20px}
+.lnk{display:inline-flex;align-items:center;gap:10px;text-decoration:none}.lnk svg{transition:transform .3s}.lnk:hover svg{transform:translateX(4px)}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.more ul{columns:2}}
+@media (max-width:859px){.grid{grid-template-columns:1fr 1fr}.more{grid-template-columns:1fr}.part-head{grid-template-columns:1fr}.part-head .count{justify-self:start}.ctrl{top:60px}.tab{padding:11px 10px;letter-spacing:.12em}.nav .btn{padding:9px 14px;font-size:14px}.nav-word svg{height:18px}.nav-mark svg{height:34px}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.ctrl-r{width:100%}.tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.ctrl-r{flex-direction:column;align-items:stretch}.tabs{grid-auto-columns:max-content}.more ul{columns:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style><style id="gnav-css">
+.gnav{position:sticky;top:0;z-index:50;background:#43463a;border-bottom:1px solid #43463a}
+.gnav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:clamp(58px,6vw,84px)}
+.gnav-mark,.gnav-word{color:#f3ece5;text-decoration:none;line-height:0}
+.gnav-mark svg{height:clamp(30px,3vw,44px);width:auto;display:block}
+.gnav-word{justify-self:center}.gnav-word svg{height:clamp(19px,2vw,29px);width:auto;display:block;overflow:visible}
+.gnav-btn{justify-self:end;white-space:nowrap;background:#f3ece5;color:#43463a;text-decoration:none;font:500 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:15px clamp(26px,2.4vw,40px);transition:background-color .3s,color .3s}
+.gnav-btn:hover{background:#916b49;color:#f3ece5}
+@media (max-width:600px){.gnav .wrap{grid-template-columns:1fr auto;column-gap:14px}.gnav-mark{display:none}.gnav-word{justify-self:start}.gnav-word svg{height:17px}.gnav-btn{padding:11px 14px;font-size:11px}}
+</style></head>
+<body>
+<header class="gnav">
+  <div class="wrap">
+    <a href="./" class="gnav-mark" aria-label="Guesthouse Tahoe"><svg viewBox="0 0 55.04 86.4" fill="none" aria-hidden="true"><path d="M 55.04,46 L 35.44,30.82 L 15.84,46 L 15.84,55.91 L 35.44,40.73 L 47.12,49.78 L 47.12,58.89 C 47.12,69.71 38.34,78.49 27.52,78.48 C 16.7,78.48 7.93,69.71 7.93,58.89 L 7.93,27.53 C 7.93,16.71 16.71,7.93 27.53,7.94 C 38.35,7.94 47.12,16.71 47.12,27.53 L 55.04,27.53 C 55.04,12.32 42.72,0 27.52,0 C 12.32,0 0,12.32 0,27.52 L 0,58.88 C 0,74.08 12.32,86.4 27.52,86.4 C 42.72,86.4 55.04,74.08 55.04,58.88 L 55.04,46" fill="currentColor"/></svg></a>
+    <a href="./" class="gnav-word" aria-label="Guesthouse Tahoe"><svg viewBox="0 0 707 67" role="img" aria-label="Guesthouse Tahoe" fill="none"><g transform="translate(0 6.865) scale(1.32020)"><path d="M 22.11,28.71 L 34.65,28.71 C 34.34,30.25 33.66,31.76 32.6,33.23 C 31.54,34.7 30.14,35.91 28.38,36.86 C 26.62,37.81 24.53,38.28 22.11,38.28 C 19.47,38.28 17.08,37.65 14.95,36.4 C 12.82,35.15 11.11,33.39 9.83,31.12 C 8.55,28.85 7.92,26.18 7.92,23.1 C 7.92,20.02 8.56,17.35 9.83,15.08 C 11.11,12.81 12.81,11.05 14.95,9.8 C 17.08,8.55 19.47,7.92 22.11,7.92 C 23.91,7.92 25.52,8.16 26.93,8.65 C 28.34,9.13 29.56,9.78 30.59,10.6 C 31.62,11.41 32.48,12.34 33.16,13.37 C 33.84,14.4 34.34,15.45 34.65,16.51 L 42.57,16.51 C 42.26,14.62 41.57,12.74 40.49,10.87 C 39.41,9 38.02,7.3 36.3,5.75 C 34.58,4.21 32.54,2.98 30.16,2.05 C 27.78,1.12 25.1,0.66 22.11,0.66 C 19.12,0.66 16.08,1.23 13.4,2.38 C 10.72,3.52 8.37,5.12 6.37,7.16 C 4.37,9.21 2.81,11.59 1.68,14.32 C 0.56,17.05 0,19.97 0,23.1 C 0,26.23 0.56,29.15 1.68,31.88 C 2.8,34.61 4.36,37 6.37,39.04 C 8.38,41.08 10.71,42.68 13.4,43.83 C 16.08,44.97 18.99,45.55 22.11,45.55 C 26.29,45.55 29.94,44.62 33.07,42.75 C 36.19,40.88 38.61,38.32 40.33,35.06 C 42.05,31.8 42.9,28.15 42.9,24.1 L 42.9,21.79 L 22.11,21.79 L 22.11,28.72 L 22.11,28.71" fill="currentColor"/><path d="M 70.26,30.69 C 70.26,32.98 69.69,34.93 68.54,36.53 C 67.39,38.14 65.66,38.94 63.33,38.94 C 62.01,38.94 60.85,38.68 59.86,38.15 C 58.87,37.62 58.1,36.8 57.55,35.67 C 57,34.55 56.72,33.11 56.72,31.35 L 56.72,11.88 L 48.8,11.88 L 48.8,32.34 C 48.8,35.2 49.3,37.61 50.29,39.57 C 51.28,41.53 52.71,43.01 54.58,44.03 C 56.45,45.04 58.7,45.55 61.34,45.55 C 63.1,45.55 64.58,45.31 65.8,44.82 C 67.01,44.34 68,43.73 68.77,43 C 69.54,42.27 70.15,41.58 70.59,40.92 L 70.59,44.88 L 78.18,44.88 L 78.18,11.88 L 70.26,11.88 L 70.26,30.69" fill="currentColor"/><path d="M 165.27,3.3 L 158.34,3.3 L 158.34,7.26 C 158.34,8.89 157.99,10.12 157.28,10.96 C 156.58,11.8 155.39,12.21 153.72,12.21 L 151.74,12.21 L 151.74,18.15 L 157.35,18.15 L 157.35,36.3 C 157.35,38.5 157.73,40.25 158.51,41.55 C 159.28,42.85 160.38,43.78 161.81,44.36 C 163.24,44.94 164.95,45.22 166.93,45.22 C 167.68,45.22 168.57,45.19 169.6,45.12 C 170.63,45.05 171.61,44.98 172.54,44.88 L 172.54,39.28 L 169.57,39.28 C 168.69,39.28 167.93,39.18 167.29,38.98 C 166.65,38.78 166.16,38.4 165.8,37.83 C 165.45,37.26 165.27,36.42 165.27,35.32 L 165.27,18.16 L 172.53,18.16 L 172.53,11.88 L 165.27,11.88 L 165.27,3.31 L 165.27,3.3" fill="currentColor"/><path d="M 202.66,12.87 C 200.83,11.77 198.6,11.22 195.96,11.22 C 194.2,11.22 192.68,11.46 191.41,11.95 C 190.13,12.43 189.09,13.04 188.28,13.76 C 187.47,14.49 186.84,15.18 186.4,15.84 L 186.4,0 L 178.48,0 L 178.48,44.88 L 186.4,44.88 L 186.4,26.73 C 186.4,24.09 187,21.94 188.22,20.29 C 189.43,18.64 191.35,17.81 193.99,17.81 C 195.31,17.81 196.44,18.07 197.39,18.6 C 198.34,19.13 199.05,19.95 199.53,21.08 C 200.01,22.21 200.26,23.64 200.26,25.4 L 200.26,44.88 L 208.18,44.88 L 208.18,24.41 C 208.18,21.77 207.72,19.46 206.79,17.48 C 205.87,15.5 204.49,13.96 202.67,12.86 L 202.66,12.87" fill="currentColor"/><path d="M 238.57,13.43 C 236.04,11.96 233.17,11.22 229.96,11.22 C 226.75,11.22 223.93,11.96 221.38,13.43 C 218.83,14.91 216.82,16.94 215.34,19.53 C 213.86,22.13 213.13,25.07 213.13,28.37 C 213.13,31.89 213.87,34.94 215.34,37.51 C 216.81,40.08 218.83,42.06 221.38,43.45 C 223.93,44.88 226.79,45.53 229.96,45.53 C 233.13,45.53 236.04,44.88 238.57,43.45 C 241.1,42.06 243.1,40.08 244.58,37.51 C 246.05,34.94 246.79,31.89 246.79,28.37 C 246.79,25.07 246.05,22.12 244.58,19.53 C 243.11,16.93 241.1,14.9 238.57,13.43 M 237.81,34.06 C 237.11,35.64 236.09,36.85 234.77,37.69 C 233.45,38.53 231.87,38.94 230.02,38.94 C 228.17,38.94 226.51,38.52 225.17,37.69 C 223.83,36.85 222.8,35.64 222.1,34.06 C 221.4,32.48 221.04,30.59 221.04,28.38 C 221.04,26.4 221.39,24.61 222.1,23 C 222.8,21.39 223.83,20.13 225.17,19.21 C 226.51,18.29 228.11,17.82 229.95,17.82 C 231.79,17.82 233.45,18.28 234.77,19.21 C 236.09,20.13 237.1,21.4 237.81,23 C 238.51,24.61 238.87,26.4 238.87,28.38 C 238.87,30.58 238.52,32.47 237.81,34.06" fill="currentColor"/><path d="M 273.18,30.69 C 273.18,32.98 272.61,34.93 271.46,36.53 C 270.31,38.14 268.58,38.94 266.25,38.94 C 264.93,38.94 263.77,38.68 262.78,38.15 C 261.79,37.62 261.02,36.8 260.47,35.67 C 259.92,34.55 259.64,33.11 259.64,31.35 L 259.64,11.88 L 251.72,11.88 L 251.72,32.34 C 251.72,35.2 252.22,37.61 253.21,39.57 C 254.2,41.53 255.63,43.01 257.5,44.03 C 259.37,45.04 261.62,45.55 264.26,45.55 C 266.02,45.55 267.5,45.31 268.72,44.82 C 269.93,44.34 270.92,43.73 271.69,43 C 272.46,42.27 273.07,41.58 273.51,40.92 L 273.51,44.88 L 281.1,44.88 L 281.1,11.88 L 273.18,11.88 L 273.18,30.69" fill="currentColor"/><path d="M 350.99,29.7 C 350.99,25.96 350.38,22.7 349.17,19.93 C 347.96,17.16 346.18,15.01 343.82,13.5 C 341.47,11.98 338.57,11.22 335.14,11.22 C 331.97,11.22 329.17,11.96 326.72,13.43 C 324.28,14.91 322.37,16.94 321.01,19.53 C 319.64,22.13 318.96,25.07 318.96,28.37 C 318.96,31.89 319.65,34.94 321.04,37.51 C 322.43,40.08 324.38,42.06 326.91,43.45 C 329.44,44.88 332.4,45.53 335.79,45.53 C 339.44,45.53 343.04,44.22 345.34,42.6 C 347.94,40.77 349.89,38.01 350.74,34.81 L 343.46,34.81 C 342.81,35.94 341.91,36.95 340.74,37.8 C 339.42,38.77 337.77,39.25 335.79,39.25 C 333.5,39.25 331.53,38.54 329.88,37.1 C 328.23,35.67 327.23,33.64 326.88,31 L 350.97,31 L 350.97,29.68 L 350.99,29.7 M 326.9,25.41 C 327.12,23.74 327.61,22.32 328.38,21.15 C 329.15,19.98 330.11,19.08 331.25,18.44 C 332.39,17.8 333.69,17.48 335.14,17.48 C 336.59,17.48 337.91,17.8 339.1,18.44 C 340.29,19.08 341.24,19.98 341.97,21.15 C 342.7,22.32 343.06,23.74 343.06,25.41 L 326.89,25.41 L 326.9,25.41" fill="currentColor"/><path d="M 107.96,13.5 C 105.61,11.98 102.71,11.22 99.28,11.22 C 96.11,11.22 93.31,11.96 90.86,13.43 C 88.42,14.91 86.51,16.94 85.15,19.53 C 83.78,22.13 83.1,25.07 83.1,28.37 C 83.1,31.89 83.79,34.94 85.18,37.51 C 86.57,40.08 88.52,42.06 91.05,43.45 C 93.58,44.88 96.54,45.53 99.93,45.53 C 103.58,45.53 107.18,44.22 109.48,42.6 C 112.08,40.77 114.03,38.01 114.88,34.81 L 107.6,34.81 C 106.95,35.94 106.05,36.95 104.88,37.8 C 103.56,38.77 101.91,39.25 99.93,39.25 C 97.64,39.25 95.67,38.54 94.02,37.1 C 92.37,35.67 91.37,33.64 91.02,31 L 115.11,31 L 115.11,29.68 C 115.11,25.94 114.5,22.68 113.29,19.91 C 112.08,17.14 110.3,14.99 107.94,13.48 L 107.96,13.5 M 91.03,25.41 C 91.25,23.74 91.74,22.32 92.51,21.15 C 93.28,19.98 94.24,19.08 95.38,18.44 C 96.52,17.8 97.82,17.48 99.27,17.48 C 100.72,17.48 102.04,17.8 103.23,18.44 C 104.42,19.08 105.37,19.98 106.1,21.15 C 106.83,22.32 107.19,23.74 107.19,25.41 L 91.02,25.41 L 91.03,25.41" fill="currentColor"/><path d="M 311.57,27.82 C 310.49,27.14 309.37,26.61 308.2,26.24 C 307.03,25.87 305.99,25.59 305.06,25.41 L 299.78,24.42 C 298.99,24.24 298.22,24.06 297.47,23.86 C 296.72,23.66 296.11,23.34 295.62,22.9 C 295.13,22.46 294.89,21.87 294.89,21.12 C 294.89,19.8 295.44,18.81 296.54,18.15 C 297.64,17.49 298.85,17.16 300.17,17.16 C 301.84,17.16 303.32,17.6 304.59,18.48 C 305.87,19.36 306.59,20.46 306.77,21.78 L 314.69,21.78 C 314.6,19.58 313.91,17.69 312.61,16.1 C 311.31,14.52 309.63,13.31 307.56,12.47 C 305.49,11.63 303.25,11.22 300.83,11.22 C 298.19,11.22 295.82,11.64 293.74,12.47 C 291.65,13.31 290,14.52 288.79,16.1 C 287.58,17.68 286.97,19.58 286.97,21.78 C 286.97,23.41 287.32,24.77 288.03,25.87 C 288.73,26.97 289.64,27.84 290.74,28.48 C 291.84,29.12 292.96,29.6 294.11,29.93 C 295.25,30.26 296.29,30.51 297.21,30.69 L 302.49,31.68 C 303.11,31.77 303.8,31.93 304.57,32.18 C 305.34,32.42 306.01,32.79 306.58,33.27 C 307.15,33.76 307.44,34.44 307.44,35.32 C 307.44,36.64 306.87,37.69 305.72,38.45 C 304.58,39.22 303.17,39.61 301.5,39.61 C 299.52,39.61 297.86,39.11 296.52,38.12 C 295.24,37.17 294.5,36.07 294.29,34.83 L 286.35,34.83 C 286.51,37.04 287.21,38.95 288.47,40.53 C 289.77,42.16 291.49,43.4 293.65,44.26 C 295.81,45.12 298.2,45.55 300.84,45.55 C 303.7,45.55 306.22,45.12 308.4,44.26 C 310.58,43.4 312.28,42.16 313.52,40.53 C 314.75,38.9 315.37,36.94 315.37,34.66 C 315.37,32.99 315.01,31.6 314.28,30.5 C 313.55,29.4 312.65,28.51 311.57,27.83 L 311.57,27.82" fill="currentColor"/><path d="M 144.99,27.82 C 143.91,27.14 142.79,26.61 141.62,26.24 C 140.45,25.87 139.41,25.59 138.48,25.41 L 133.2,24.42 C 132.41,24.24 131.64,24.06 130.89,23.86 C 130.14,23.66 129.53,23.34 129.04,22.9 C 128.55,22.46 128.31,21.87 128.31,21.12 C 128.31,19.8 128.86,18.81 129.96,18.15 C 131.06,17.49 132.27,17.16 133.59,17.16 C 135.26,17.16 136.74,17.6 138.01,18.48 C 139.29,19.36 140.01,20.46 140.19,21.78 L 148.11,21.78 C 148.02,19.58 147.33,17.69 146.03,16.1 C 144.73,14.52 143.05,13.31 140.98,12.47 C 138.91,11.63 136.67,11.22 134.25,11.22 C 131.61,11.22 129.24,11.64 127.16,12.47 C 125.07,13.31 123.42,14.52 122.21,16.1 C 121,17.68 120.39,19.58 120.39,21.78 C 120.39,23.41 120.74,24.77 121.45,25.87 C 122.15,26.97 123.06,27.84 124.16,28.48 C 125.26,29.12 126.38,29.6 127.53,29.93 C 128.67,30.26 129.71,30.51 130.63,30.69 L 135.91,31.68 C 136.53,31.77 137.22,31.93 137.99,32.18 C 138.76,32.42 139.43,32.79 140,33.27 C 140.57,33.76 140.86,34.44 140.86,35.32 C 140.86,36.64 140.29,37.69 139.14,38.45 C 138,39.22 136.59,39.61 134.92,39.61 C 132.94,39.61 131.28,39.11 129.94,38.12 C 128.66,37.17 127.92,36.07 127.71,34.83 L 119.77,34.83 C 119.93,37.04 120.63,38.95 121.89,40.53 C 123.19,42.16 124.91,43.4 127.07,44.26 C 129.23,45.12 131.62,45.55 134.26,45.55 C 137.12,45.55 139.64,45.12 141.82,44.26 C 144,43.4 145.7,42.16 146.94,40.53 C 148.17,38.9 148.79,36.94 148.79,34.66 C 148.79,32.99 148.43,31.6 147.7,30.5 C 146.97,29.4 146.07,28.51 144.99,27.83 L 144.99,27.82" fill="currentColor"/></g><g><g transform="translate(0 -0.436) scale(1.32020)"><path d="M 389.89,10.25 L 379.3,10.25 L 379.3,46.25 L 386.16,46.25 L 386.16,50.41 L 366.12,50.41 L 366.12,46.25 L 371.08,46.25 C 372.3,46.25 372.99,45.58 372.99,44.42 L 372.99,10.25 L 362.4,10.25 L 359.74,21.33 L 355.8,21.33 L 356.82,4.21 L 361.91,5.57 L 390.37,5.57 L 395.47,4.21 L 396.49,21.33 L 392.54,21.33 L 389.89,10.25" fill="currentColor"/><path d="M 403.12,36.81 L 416.24,31.44 L 416.24,27.57 C 416.24,23.77 414.54,21.46 411.14,21.46 C 407.34,21.46 404.35,24.72 403.19,28.73 L 399.25,28.73 L 401.9,16.78 L 406.05,19.76 C 408.49,17.72 411.21,16.84 413.73,16.84 C 418.75,16.84 422.22,20.24 422.15,25.73 L 421.88,43.53 C 421.88,45.37 422.83,46.59 424.66,46.59 C 426.36,46.59 428.06,45.5 428.26,42.11 L 428.39,42.11 C 428.47,48.62 425.81,51.15 422.01,51.15 C 418.21,51.15 416.17,48.84 416.17,44.9 L 416.17,44.23 C 413.86,48.78 410.87,51.16 406.25,51.16 C 401.23,51.16 397.9,48.23 397.9,43.62 C 397.9,40.09 399.79,38.18 403.12,36.83 L 403.12,36.81 M 408.69,46.53 C 411.35,46.53 414.06,45.58 416.17,43.81 L 416.24,35.86 L 404.28,40.83 C 403.88,41.03 403.74,41.5 403.74,42.05 C 403.74,44.49 404.83,46.53 408.7,46.53 L 408.69,46.53" fill="currentColor"/><path d="M 429.62,46.86 L 432.47,46.86 C 433.76,46.86 434.38,46.11 434.38,44.96 L 434.38,11.61 C 434.38,8.28 432.61,6.45 429.55,6.45 L 428.74,6.45 L 428.74,6.31 L 440.29,0 L 440.29,23.91 C 442.73,19.49 446.67,16.85 450.95,16.85 C 456.46,16.85 460.6,20.85 460.6,27.92 L 460.6,46.88 L 465.42,46.88 L 465.42,50.41 L 449.99,50.41 L 449.99,46.88 L 452.85,46.88 C 454.07,46.88 454.68,46.13 454.68,44.98 L 454.68,30.17 C 454.68,24.26 451.83,21.75 447.28,21.75 C 444.9,21.75 442.46,22.43 440.28,24.4 L 440.28,46.89 L 445.1,46.89 L 445.1,50.41 L 429.62,50.41 L 429.62,46.89 L 429.62,46.86" fill="currentColor"/><path d="M 467.52,34.03 C 467.52,24.11 474.52,16.84 484.02,16.84 C 493.52,16.84 500.46,24.11 500.46,34.03 C 500.46,43.94 493.46,51.15 484.02,51.15 C 474.58,51.15 467.52,43.88 467.52,34.03 M 484.02,45.98 C 490.21,45.98 494.55,41.23 494.55,34.03 C 494.55,26.82 490.21,22.07 484.02,22.07 C 477.84,22.07 473.43,26.76 473.43,34.03 C 473.43,41.29 477.85,45.98 484.02,45.98" fill="currentColor"/><path d="M 520.23,16.84 C 528.51,16.84 534.29,22.88 534.42,33.28 L 510.31,33.28 C 510.31,41.36 515.06,45.71 521.92,45.71 C 528.17,45.71 533.2,42.65 534.28,35.52 L 534.41,35.52 C 533.8,47.34 527.75,51.15 520.01,51.15 C 511.51,51.15 504.45,44.83 504.45,34.17 C 504.45,23.5 511.11,16.85 520.21,16.85 L 520.23,16.84 M 528.18,29.06 C 527.16,24.1 524.1,21.73 519.89,21.73 C 515.35,21.73 512.02,24.31 510.8,29.06 L 528.19,29.06 L 528.18,29.06" fill="currentColor"/></g></g></svg></a>
+    <a href="https://app.mews.com/distributor/564ce04f-72aa-4fa6-819a-b2b300de21ad" class="gnav-btn" target="_blank" rel="noopener">Book a Stay</a>
+  </div>
+</header>
+<main>
+<section class="hero"><img src="assets/63020e2e2f32.jpg" alt="A hiker stepping across granite on a forest trail">
+  <div class="hero-copy"><div class="wrap"><span class="label">Guesthouse Lake Tahoe <span class="sep">/</span> Activity guide</span>
+  <h1 class="display">Everything beyond the&nbsp;door.</h1>
+  <p class="body">Much of it is part of your stay. The rest, your house captain books.</p></div></div>
+</section>
+<div class="wrap">
+  <div class="ctrl">
+    <span class="label">Filter</span>
+    <div class="ctrl-r">
+      <div class="tabs" role="tablist" aria-label="Season"><button class="tab t-s is-on" role="tab" aria-selected="true" data-v="any">All seasons</button><button class="tab t-s" role="tab" aria-selected="false" data-v="winter">Winter</button><button class="tab t-s" role="tab" aria-selected="false" data-v="summer">Summer</button></div>
+      <div class="tabs" role="tablist" aria-label="Category"><button class="tab t-c is-on" role="tab" aria-selected="true" data-v="all">All</button><button class="tab t-c" role="tab" aria-selected="false" data-v="w">Wellness</button><button class="tab t-c" role="tab" aria-selected="false" data-v="o">Outdoors</button><button class="tab t-c" role="tab" aria-selected="false" data-v="d">Dine &amp; Shop</button><button class="tab t-c" role="tab" aria-selected="false" data-v="g">At the house</button></div>
+    </div>
+  </div>
+  <section class="part"><div class="part-head"><div><span class="label">Part one</span><h2>Included with your stay</h2></div><p class="body">Part of every stay, arranged by your house captain.</p><span class="label count" data-for="inc"></span></div>
+    <div class="grid" data-g="inc"><article class="card" data-c="o" data-s="winter" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-011-032.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">36 resorts across California and Nevada, plus 6 cross-country centers. No blackout dates, transferable within your group.</p><dl><div><dt class="label">Resorts</dt><dd>Palisades, Northstar, Sugar Bowl and 33 more</dd></div><div><dt class="label">Getting there</dt><dd>Private drop-off and pick-up</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">All of Tahoe</span><span class="label card-s">Winter</span></div>
+  <h3>Skiing, 4 Gold Passes</h3><p class="label card-p">California Ski Gold Pass</p>
+</article><article class="card" data-c="o" data-s="winter" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-025-092.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">A world-class Nordic trail system above Euer Valley, and 11 km of snowshoe singletrack.</p><dl><div><dt class="label">Season</dt><dd>Late November to mid April</dd></div><div><dt class="label">Hours</dt><dd>8:30am to 5:00pm</dd></div><div><dt class="label">Access</dt><dd>4 guests, with the Gold Pass</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">15 min</span><span class="label card-s">Winter</span></div>
+  <h3>Cross-country &amp; snowshoe</h3><p class="label card-p">Tahoe Donner Cross Country</p>
+</article><article class="card" data-c="o" data-s="winter" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-026-096.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Tube lanes, snow play and magic carpets for the whole group.</p><dl><div><dt class="label">Tahoe Donner</dt><dd>75 minute sessions</dd></div><div><dt class="label">Sugar Bowl</dt><dd>2 hour sessions</dd></div><div><dt class="label">Palisades</dt><dd>55 minute sessions</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">15 to 30 min</span><span class="label card-s">Winter</span></div>
+  <h3>Sledding &amp; tubing</h3><p class="label card-p">Tahoe Donner, Sugar Bowl, Palisades</p>
+</article><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-002-002.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">600 acres on the forest edge: a domed hot pool, cold plunges and a warm pool under the stars. Robes and towels from the house.</p><dl><div><dt class="label">Day use</dt><dd>Thursday to Sunday, 10:30am to 5:30pm</dd></div><div><dt class="label">Evening soak</dt><dd>Wednesday to Sunday, 4 to 11pm</dd></div><div><dt class="label">Note</dt><dd>Pools are clothing optional</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">30 min</span><span class="label card-s">Year round</span></div>
+  <h3>Sierra Hot Springs</h3><p class="label card-p">Sierraville</p>
+</article><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-019-062.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Private sessions with certified instructors, on the deck in summer, or a heated studio class in town.</p><dl><div><dt class="label">Duration</dt><dd>1 hour</dd></div><div><dt class="label">Styles</dt><dd>Vinyasa, Yin, Bikram</dd></div><div><dt class="label">Capacity</dt><dd>Up to 10</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Yoga &amp; mat Pilates</h3><p class="label card-p">In the house, or Mountain Lotus</p>
+</article><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-020-066.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">One bike, set up on request in the climate-controlled garage, with a view.</p><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Peloton</h3><p class="label card-p">The flex garage</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-022-070.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">A 50-minute intro trail ride into the Sierra. Longer rides can be arranged.</p><dl><div><dt class="label">Duration</dt><dd>50 minutes</dd></div><div><dt class="label">Capacity</dt><dd>15</dd></div><div><dt class="label">Ages</dt><dd>7 and over</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">15 min</span><span class="label card-s">Summer</span></div>
+  <h3>Horseback riding</h3><p class="label card-p">Piping Rock Equestrian</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-023-078.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Guided singletrack, 8 to 16 miles, for beginners and intermediates. E-bikes available.</p><dl><div><dt class="label">Duration</dt><dd>3 to 4 hours</dd></div><div><dt class="label">Group</dt><dd>2 minimum</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">5 min</span><span class="label card-s">Summer</span></div>
+  <h3>Mountain &amp; gravel biking</h3><p class="label card-p">Dirt Gypsy</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-023-082.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Remote beaches and clear coves. No experience needed, vests provided.</p><dl><div><dt class="label">Donner Lake</dt><dd>10 min</dd></div><div><dt class="label">Lake Tahoe</dt><dd>30 min</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Summer</span></div>
+  <h3>Paddleboarding</h3><p class="label card-p">Donner Lake or Lake Tahoe</p>
+</article><article class="card" data-c="o" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-022-072.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Ten minutes and 2,000 feet up to High Camp, with the lake below.</p><dl><div><dt class="label">Round trip</dt><dd>20 minutes</dd></div><div><dt class="label">Hours</dt><dd>Daily, 10am to 4:20pm</dd></div><div><dt class="label">Ages</dt><dd>All</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">15 min</span><span class="label card-s">Year round</span></div>
+  <h3>Aerial tram</h3><p class="label card-p">Palisades Tahoe</p>
+</article><article class="card" data-c="o" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-024-086.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">A guided two-hour intro on the Truckee with Blake Hunter, gear included.</p><dl><div><dt class="label">Duration</dt><dd>2 hours</dd></div><div><dt class="label">Group</dt><dd>3 per guide</dd></div><div><dt class="label">Half and full days</dt><dd>Additional</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">5 min</span><span class="label card-s">Year round</span></div>
+  <h3>Fly fishing</h3><p class="label card-p">Hunter’s Bigger Fish</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-008-022.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Breakfast, lunch and dinner, family style, built around your group.</p><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Private chef</h3><p class="label card-p">Quinten Frye</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-009-026.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">A stocked, curated cellar. Add bottles from K&amp;L, or open the reserve list.</p><dl><div><dt class="label">Included</dt><dd>2 bottles per adult</dd></div><div><dt class="label">K&amp;L and reserve</dt><dd>Additional</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Wine &amp; beer</h3><p class="label card-p">Scribe, Launois, Cherrier Frères, Hirsch</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-028-106.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Oysters daily, a chef’s tasting menu, oil lamps on marble tables. Drinks not included.</p><dl><div><dt class="label">Hours</dt><dd>Daily, 5 to 9pm</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">Steps away</span><span class="label card-s">Year round</span></div>
+  <h3>Tangerine</h3><p class="label card-p">French bistro, Truckee</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-028-102.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Six and ten course tasting menus from Chef Tyler Burges. Drinks not included.</p><dl><div><dt class="label">Dinner</dt><dd>5:30 to 11pm, closed Mondays</dd></div><div><dt class="label">Ages</dt><dd>10 and over</dd></div></dl><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">30 min</span><span class="label card-s">Year round</span></div>
+  <h3>Smoke Door</h3><p class="label card-p">Japanese, wood-fired, Kings Beach</p>
+</article><article class="card" data-c="g" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-006-016.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Logistics, last-minute changes, local tips. The invisible hand.</p><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>House captain</h3><p class="label card-p">Around the clock</p>
+</article><article class="card" data-c="g" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-006-018.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">Your own premium transportation, and someone to handle the details.</p><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Guide &amp; Rivian</h3><p class="label card-p">Your local guide</p>
+</article><article class="card" data-c="g" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="mem_m-001-000.jpg" alt=""><span class="label tag tag-inc">Included</span>
+    <div class="card-info"><p class="body">No rental car, no rideshare. Met when you land, home on time.</p><span class="label card-book">Arranged by your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">Door to door</span><span class="label card-s">Year round</span></div>
+  <h3>Airport pickup</h3><p class="label card-p">To and from the house</p>
+</article></div><p class="empty" data-e="inc" hidden>Nothing included here this season.</p></section>
+  <section class="part"><div class="part-head"><div><span class="label">Part two</span><h2>Additional experiences</h2></div><p class="body">Booked for you at an additional cost. Prices from our partners, subject to change.</p><span class="label count" data-for="add"></span></div>
+    <div class="grid" data-g="add"><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-004-008.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A boutique day spa: massage, skincare and non-toxic nails, with a hot tub, cold plunge, infrared sauna and a quiet river lounge.</p><dl><div><dt class="label">Cost</dt><dd>Varies by treatment</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Year round</span></div>
+  <h3>Spa day</h3><p class="label card-p">Martis Valley Massage &amp; Spa</p>
+</article><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-003-004.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Swedish, sports, deep tissue, myofascial release, trigger point or prenatal.</p><dl><div><dt class="label">Duration</dt><dd>60 to 90 minutes</dd></div><div><dt class="label">Cost</dt><dd>Varies</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Massage in the house</h3><p class="label card-p">Your room or the great room</p>
+</article><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-005-014.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Tibetan singing bowls, gongs and shamanic instruments for deep rest. Can be tailored to the group.</p><dl><div><dt class="label">Duration</dt><dd>1 to 2 hours</dd></div><div><dt class="label">Capacity</dt><dd>Private or group</dd></div><div><dt class="label">Cost</dt><dd>$120 to $450</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">5 min</span><span class="label card-s">Year round</span></div>
+  <h3>Sound bath</h3><p class="label card-p">GyöHarmony Sound &amp; Healing Arts</p>
+</article><article class="card" data-c="w" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-005-018.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A reformer studio at the bottom of the stairs.</p><dl><div><dt class="label">Status</dt><dd>Opening soon</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">5 min walk</span><span class="label card-s">Year round</span></div>
+  <h3>Lagree Pilates</h3><p class="label card-p">Reformer studio</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-007-022.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Guided climbing on Donner Summit and around the lake, from a first day on rock to anchors and gear placement.</p><dl><div><dt class="label">Level</dt><dd>Introductory and intermediate</dd></div><div><dt class="label">Half day, 4 hours</dt><dd>$499</dd></div><div><dt class="label">Full day, 8 hours</dt><dd>$699</dd></div><div><dt class="label">Intro course, 8 hours</dt><dd>$309 per person</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">20 min</span><span class="label card-s">Summer</span></div>
+  <h3>Rock climbing</h3><p class="label card-p">Alpenglow Expeditions</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-008-026.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">600 acres of pines, rolling hills and big greens. Home of the 2025 Barracuda Championship.</p><dl><div><dt class="label">Course</dt><dd>Par 72, 18 holes</dd></div><div><dt class="label">Duration</dt><dd>3.5 to 5 hours</dd></div><div><dt class="label">Tee times</dt><dd>7:30am to 5:30pm</dd></div><div><dt class="label">Cost</dt><dd>$191 to $353</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Summer</span></div>
+  <h3>Old Greenwood</h3><p class="label card-p">Golf, Jack Nicklaus Signature</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-008-026.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">250 secluded acres of granite, wildflowers and Trout Creek.</p><dl><div><dt class="label">Course</dt><dd>Par 72, 18 holes</dd></div><div><dt class="label">Duration</dt><dd>3.5 to 5 hours</dd></div><div><dt class="label">Tee times</dt><dd>7:00am to 3:50pm</dd></div><div><dt class="label">Cost</dt><dd>$120 to $205</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Summer</span></div>
+  <h3>Coyote Moon</h3><p class="label card-p">Golf, designed by Brad Bell</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-008-026.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A mountain meadow course in the shadow of Mt. Rose.</p><dl><div><dt class="label">Course</dt><dd>Par 72, 18 holes</dd></div><div><dt class="label">Duration</dt><dd>3.5 to 5 hours</dd></div><div><dt class="label">Tee times</dt><dd>7:00am to 5:50pm</dd></div><div><dt class="label">Cost</dt><dd>$180 to $328</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Summer</span></div>
+  <h3>Gray’s Crossing</h3><p class="label card-p">Golf, designed by Peter Jacobsen</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-009-028.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Take the helm or sit back on a 33-foot monohull.</p><dl><div><dt class="label">Duration</dt><dd>3 hours</dd></div><div><dt class="label">Departures</dt><dd>2:00 to 5:00pm, 5:30 to 8:30pm</dd></div><div><dt class="label">Capacity</dt><dd>6 people, no children under 3</dd></div><div><dt class="label">Cost</dt><dd>$600</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">25 min</span><span class="label card-s">Summer</span></div>
+  <h3>Sailing</h3><p class="label card-p">Lake Tahoe Sail, Tahoe City</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-009-030.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A private Cobalt R7. Cruise the coves, or dock up for lunch or dinner at a lakeside restaurant.</p><dl><div><dt class="label">4 hours</dt><dd>$600</dd></div><div><dt class="label">6 hours</dt><dd>$1,000</dd></div><div><dt class="label">Note</dt><dd>Fuel not included</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">30 min</span><span class="label card-s">Summer</span></div>
+  <h3>Powerboat tour</h3><p class="label card-p">West Shore Cruises, Homewood</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-010-034.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Two Coast Guard certified captains, two boats, wetsuits and every board.</p><dl><div><dt class="label">2 hours</dt><dd>$700</dd></div><div><dt class="label">4 hours</dt><dd>$1,300</dd></div><div><dt class="label">8 hours</dt><dd>$2,400</dd></div><div><dt class="label">Capacity</dt><dd>6 people</dd></div><div><dt class="label">Level</dt><dd>Intro to advanced</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">25 min</span><span class="label card-s">Summer</span></div>
+  <h3>Wakesurf, ski &amp; tube</h3><p class="label card-p">Tahoe Wake Charters, Tahoe City</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-006-020.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Private beach and dock, firepits, hot tubs, kayaks and paddleboards. Breakfast and lunch included.</p><dl><div><dt class="label">Hours</dt><dd>Thursday to Monday, 10am to 4pm</dd></div><div><dt class="label">Season</dt><dd>Summer</dd></div><div><dt class="label">Cost</dt><dd>Pending</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">25 min</span><span class="label card-s">Summer</span></div>
+  <h3>Lake Club</h3><p class="label card-p">Ritz-Carlton, Tahoe Vista</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-011-036.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Five scenic miles and five little rapids down the Truckee. Pull over for a picnic or a swimming hole.</p><dl><div><dt class="label">Season</dt><dd>June to September</dd></div><div><dt class="label">Hours</dt><dd>8:30am to 3:30pm</dd></div><div><dt class="label">Duration</dt><dd>2 to 5 hours</dd></div><div><dt class="label">Adults</dt><dd>$74.20</dd></div><div><dt class="label">Children 6 to 12</dt><dd>$42.40</dd></div><div><dt class="label">Ages 2 to 5</dt><dd>Free</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">25 min</span><span class="label card-s">Summer</span></div>
+  <h3>Rafting</h3><p class="label card-p">Truckee River Raft, Tahoe City</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-011-038.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Sea-Doo GTI 130s on the West Shore.</p><dl><div><dt class="label">Hours</dt><dd>9:00am to 5:00pm</dd></div><div><dt class="label">1 hour</dt><dd>From $189.74</dd></div><div><dt class="label">2 hours</dt><dd>From $369.94</dd></div><div><dt class="label">4 hours</dt><dd>From $613.74</dd></div><div><dt class="label">Note</dt><dd>Drivers 18 and over</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">30 min</span><span class="label card-s">Summer</span></div>
+  <h3>Jet skis</h3><p class="label card-p">Sunnyside Marina</p>
+</article><article class="card" data-c="o" data-s="summer" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-012-040.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Rope swings, wobbly bridges, cargo nets and zip lines across 7 to 12 tree platforms.</p><dl><div><dt class="label">Duration</dt><dd>2.5 hours</dd></div><div><dt class="label">Ages</dt><dd>6 and over</dd></div><div><dt class="label">Cost</dt><dd>$62 to $84 per person</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">25 min</span><span class="label card-s">Summer</span></div>
+  <h3>Ropes course</h3><p class="label card-p">Tahoe Treetop Adventure Parks</p>
+</article><article class="card" data-c="o" data-s="winter" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-012-042.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A snowcat to the summit, then guided trails through old-growth forest and rock outcrops.</p><dl><div><dt class="label">Duration</dt><dd>4 hours</dd></div><div><dt class="label">Group</dt><dd>6 people minimum</dd></div><div><dt class="label">Booking</dt><dd>3 days ahead</dd></div><div><dt class="label">Cost</dt><dd>$249 per person</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Winter</span></div>
+  <h3>Snowshoeing</h3><p class="label card-p">Pacific Crest Snowcats</p>
+</article><article class="card" data-c="o" data-s="winter" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-013-044.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A full guided day, 7 to 10 runs across 3,000 acres of private terrain.</p><dl><div><dt class="label">Duration</dt><dd>8 hours</dd></div><div><dt class="label">Capacity</dt><dd>Up to 12</dd></div><div><dt class="label">Level</dt><dd>Advanced to expert</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min</span><span class="label card-s">Winter</span></div>
+  <h3>Snowcat skiing</h3><p class="label card-p">Pacific Crest Snowcats</p>
+</article><article class="card" data-c="o" data-s="winter" tabindex="0">
+  <div class="card-img"><img data-src="mood_ski.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">A 1979 snowcat to remote terrain with guide Max Wittenberg, then skin to the day’s lines.</p><dl><div><dt class="label">Duration</dt><dd>8 hours</dd></div><div><dt class="label">Group</dt><dd>4 to 8 people</dd></div><div><dt class="label">Level</dt><dd>Experienced, demanding</dd></div><div><dt class="label">Cost</dt><dd>$300 per person</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">30 min</span><span class="label card-s">Winter</span></div>
+  <h3>Backcountry touring</h3><p class="label card-p">Westwind Collective</p>
+</article><article class="card" data-c="o" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-014-046.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Emerald Bay, Zephyr Cove, Sand Harbor, the alpine lakes and waterfalls, the whole lake, or the lake at sunset.</p><dl><div><dt class="label">Duration</dt><dd>12 minutes to 1 hour</dd></div><div><dt class="label">Group</dt><dd>2 people minimum</dd></div><div><dt class="label">Cost</dt><dd>$120 to $600 per person</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">75 min</span><span class="label card-s">Year round</span></div>
+  <h3>Helicopter tours</h3><p class="label card-p">Tahoe Helicopters, South Lake Tahoe</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-016-052.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">The freshest seafood on the deck, for lunch or before dinner.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Seafood tower</h3><p class="label card-p">Buoy &amp; Trap, at the house</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-016-056.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Seasonal, local and small plates, best shared family style.</p><dl><div><dt class="label">Hours</dt><dd>Thursday to Monday, 5 to 9pm</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">25 min</span><span class="label card-s">Year round</span></div>
+  <h3>Sylva</h3><p class="label card-p">Tahoe City</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-017-060.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Chef Josh Brown’s sushi on the patio, or as takeout to the house.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In town</span><span class="label card-s">Year round</span></div>
+  <h3>Cloud Sushi</h3><p class="label card-p">River Street, Truckee</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-015-048.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Mexican food and cocktails, a long back patio and a deep tequila and mezcal list.</p><dl><div><dt class="label">Hours</dt><dd>Monday to Thursday, 3 to 9pm</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">30 min</span><span class="label card-s">Year round</span></div>
+  <h3>Shadyside Lounge</h3><p class="label card-p">Tahoe City</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-018-068.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">From James Beard nominee Brandon Kirksey: farm-to-table plates, wood-fired pizza, Italian wine.</p><dl><div><dt class="label">Hours</dt><dd>Daily, 5 to 9pm</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">5 min</span><span class="label card-s">Year round</span></div>
+  <h3>Great Gold</h3><p class="label card-p">American-Italian</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-018-072.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Natural wine from the foothills, in town or a curated selection at the house.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In town</span><span class="label card-s">Year round</span></div>
+  <h3>Sierra Foothills wine</h3><p class="label card-p">Downtown Truckee</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-019-086.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">California style from contemporary designers: Isabel Marant, Ganni, MOTHER and more.</p><dl><div><dt class="label">Hours</dt><dd>Daily, 10am to 5:30pm</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">10 min walk</span><span class="label card-s">Year round</span></div>
+  <h3>Kalifornia Jean Bar</h3><p class="label card-p">Downtown Truckee</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-019-082.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Independent designers and makers across apparel, home and apothecary.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">5 min walk</span><span class="label card-s">Year round</span></div>
+  <h3>Miro Miro</h3><p class="label card-p">Downtown Truckee</p>
+</article><article class="card" data-c="d" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-019-078.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">The best vintage in town, with private appointments pulled to your size.</p><dl><div><dt class="label">Private shopping</dt><dd>1 to 2 hours</dd></div><div><dt class="label">Cost</dt><dd>$100 an hour, toward purchase</dd></div></dl><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In town</span><span class="label card-s">Year round</span></div>
+  <h3>Valhalla Vintage</h3><p class="label card-p">Downtown Truckee</p>
+</article><article class="card" data-c="g" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-021-094.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">Handpicked, certified care. A Pack ’n Play, high chair and car seats are in the house.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Child care</h3><p class="label card-p">Certified sitters</p>
+</article><article class="card" data-c="g" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-021-092.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">For the days you’re on the mountain and they’re not.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Dog walking</h3><p class="label card-p">Kind, experienced walkers</p>
+</article><article class="card" data-c="g" data-s="all" tabindex="0">
+  <div class="card-img"><img data-src="guide_g-021-096.jpg" alt=""><span class="label tag">Additional</span>
+    <div class="card-info"><p class="body">For a milestone, a party or just a good weekend, brought to the house.</p><span class="label card-book">Book with your house captain</span></div>
+  </div>
+  <div class="card-meta"><span class="label">In the house</span><span class="label card-s">Year round</span></div>
+  <h3>Hair &amp; makeup</h3><p class="label card-p">Edin Carpenter and team</p>
+</article></div><p class="empty" data-e="add" hidden>Nothing additional here this season.</p></section>
+  <section class="more"><div><span class="label">On request</span><h2>More in the Truckee-Tahoe area, seasonal and year round.</h2></div>
+    <ul><li>Snowmobile tours</li><li>Hot air balloons</li><li>Parasailing</li><li>Ice skating</li><li>Winter sleigh rides</li><li>Bowl Incline</li><li>Kayak tours</li><li>Sardine Lake</li><li>Tahoe City Art Haus &amp; Cinema</li><li>Truckee Rodeo</li><li>Virginia City Round Up</li><li>Farmer’s market</li><li>Hiking</li><li>Peppermill Day Spa, Reno</li><li>Escape room</li><li>Indoor golf &amp; axe throwing</li><li>Vikingsholm Castle</li><li>Casinos</li></ul></section>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <span class="label">Plan your days</span>
+  <p class="display">Ask your house captain.</p>
+  <a class="btn" href="#">Book Now</a>
+  <div class="foot-row"><span class="label">© 2026 Guesthouse Hospitality</span><a class="label lnk" href="#">Download the PDF <svg width="10" height="17" viewBox="5.5 0 10 17" aria-hidden="true"><path d="M8.84506 16.7928L15.3464 8.39406L8.8498 -5.67954e-07L5.50921 -8.59998e-07L12.0106 8.39406L5.50921 16.7928L8.84506 16.7928Z" fill="currentColor"/></svg></a></div>
+</div></footer>
+<script>
+var IMG={"guide_g-003-004.jpg":"assets/4d4f8fac4bca.jpg","guide_g-004-008.jpg":"assets/175f413b01dd.jpg","guide_g-005-014.jpg":"assets/f2ee0c4a2d07.jpg","guide_g-005-018.jpg":"assets/b6ac7066a4fb.jpg","guide_g-006-020.jpg":"assets/dfcc3c2590b4.jpg","guide_g-007-022.jpg":"assets/c2e490200361.jpg","guide_g-008-026.jpg":"assets/b67833bec77e.jpg","guide_g-009-028.jpg":"assets/0aa1d15ab926.jpg","guide_g-009-030.jpg":"assets/1cf5a07250b8.jpg","guide_g-010-034.jpg":"assets/a490ea8e3a84.jpg","guide_g-011-036.jpg":"assets/09f7c9f04052.jpg","guide_g-011-038.jpg":"assets/b2c1c4ec2a8a.jpg","guide_g-012-040.jpg":"assets/62d37310cc8e.jpg","guide_g-012-042.jpg":"assets/6494bf437afb.jpg","guide_g-013-044.jpg":"assets/e3694cc81036.jpg","guide_g-014-046.jpg":"assets/cb26d6ae9ca9.jpg","guide_g-015-048.jpg":"assets/92be860edadd.jpg","guide_g-016-052.jpg":"assets/3734075c24b2.jpg","guide_g-016-056.jpg":"assets/dcfa3edd02eb.jpg","guide_g-017-060.jpg":"assets/10eb19d0ad83.jpg","guide_g-018-068.jpg":"assets/ffbf60f95609.jpg","guide_g-018-072.jpg":"assets/20aea11dc575.jpg","guide_g-019-078.jpg":"assets/02245c59c9dc.jpg","guide_g-019-082.jpg":"assets/551e8a5721ac.jpg","guide_g-019-086.jpg":"assets/b59d840a035b.jpg","guide_g-021-092.jpg":"assets/d74274c8fb95.jpg","guide_g-021-094.jpg":"assets/ea18658e5f61.jpg","guide_g-021-096.jpg":"assets/520909be1410.jpg","mem_m-001-000.jpg":"assets/9f5d6f9ecf54.jpg","mem_m-002-002.jpg":"assets/e48c71243c63.jpg","mem_m-006-016.jpg":"assets/f2232fe08cab.jpg","mem_m-006-018.jpg":"assets/1603ef386742.jpg","mem_m-008-022.jpg":"assets/d109128d89ce.jpg","mem_m-009-026.jpg":"assets/1520e82d9415.jpg","mem_m-011-032.jpg":"assets/1da48e9a7094.jpg","mem_m-019-062.jpg":"assets/a883d1178752.jpg","mem_m-020-066.jpg":"assets/050fbc419521.jpg","mem_m-022-070.jpg":"assets/78a56db58e4a.jpg","mem_m-022-072.jpg":"assets/e18d2f3b20fb.jpg","mem_m-023-078.jpg":"assets/e6346f600376.jpg","mem_m-023-082.jpg":"assets/68e91eb9edb5.jpg","mem_m-024-086.jpg":"assets/79ec3141eae8.jpg","mem_m-025-092.jpg":"assets/6494bf437afb.jpg","mem_m-026-096.jpg":"assets/4a1cb2b7601b.jpg","mem_m-028-102.jpg":"assets/834763cf40cb.jpg","mem_m-028-106.jpg":"assets/5623b90436a0.jpg","mood_ski.jpg":"assets/0c6b9c5c638d.jpg"};
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.card')), S='any', C='all';
+  cards.forEach(function(c){ var im=c.querySelector('img'); im.src=IMG[im.dataset.src];
+    c.addEventListener('click',function(){ var o=c.classList.contains('is-open'); cards.forEach(function(x){x.classList.remove('is-open')}); if(!o) c.classList.add('is-open'); }); });
+  function apply(){ var j=0; cards.forEach(function(c){ var on=(C==='all'||c.dataset.c===C)&&(S==='any'||c.dataset.s==='all'||c.dataset.s===S); c.hidden=!on; c.classList.remove('is-in','is-open');
+      if(on){ c.style.setProperty('--j',Math.min(j,12)); void c.offsetWidth; c.classList.add('is-in'); j++; } });
+    ['inc','add'].forEach(function(k){ var n=document.querySelectorAll('[data-g="'+k+'"] .card:not([hidden])').length; document.querySelector('[data-for="'+k+'"]').textContent=n+(n===1?' experience':' experiences'); document.querySelector('[data-e="'+k+'"]').hidden=n>0; }); }
+  function tabs(cls,set){ var ts=[].slice.call(document.querySelectorAll('.'+cls)); ts.forEach(function(t){ t.addEventListener('click',function(){ ts.forEach(function(u){ var on=u===t; u.classList.toggle('is-on',on); u.setAttribute('aria-selected',on); }); set(t.dataset.v); apply(); }); }); }
+  tabs('t-s',function(v){S=v}); tabs('t-c',function(v){C=v}); apply();
+})();
+</script>
+</body></html>
