@@ -5,7 +5,7 @@ There are two branches and each one publishes by itself.
 | Branch | Publishes to | When |
 |---|---|---|
 | `staging` | https://staging.guesthousecompany.com | every push to `staging` |
-| `main` | https://approval.guesthousecompany.com (production; temporary address until the root domain is switched over) | every push or merge to `main` |
+| `main` | https://guesthousecompany.com (production; `www` redirects here) | every push or merge to `main` |
 
 ## Day to day
 

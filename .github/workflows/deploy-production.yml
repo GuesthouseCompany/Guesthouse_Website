@@ -1,7 +1,7 @@
 name: Deploy to production
 
 # Every push or merge to main is published to production:
-# https://approval.guesthousecompany.com (temporary address until the root domain is switched over)
+# https://guesthousecompany.com (www and the old approval address redirect here)
 on:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: https://approval.guesthousecompany.com
+  SITE_URL: https://guesthousecompany.com
 
 jobs:
   deploy:
