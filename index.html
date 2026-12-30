@@ -2287,7 +2287,10 @@ addEventListener('resize',function(){meas();pos=t.scrollLeft});
 (function tick(n){var dt=Math.min(64,n-last);last=n;if(!set)meas();
 if(!reduce&&vis&&!over&&Date.now()>hold&&set>0&&!t.classList.contains('is-dragging')){pos+=dt*0.03;if(pos>set*1.5)pos-=set;var r=Math.round(pos);if(r!==t.scrollLeft){mine=true;t.scrollLeft=r}}
 requestAnimationFrame(tick)})(last);setTimeout(function(){meas();pos=t.scrollLeft},600)})();</script>
-<script>(function(){var CID='564ce04f-72aa-4fa6-819a-b2b300de21ad',api=null;var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];function d(v){var p=v.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}function f(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}function lab(x){return W[x.getDay()]+', '+M[x.getMonth()]+' '+x.getDate()}var t=new Date();t.setHours(0,0,0,0);var a0=new Date(t);a0.setDate(a0.getDate()+((5-a0.getDay()+7)%7||7));var b0=new Date(a0);b0.setDate(b0.getDate()+3);[].forEach.call(document.querySelectorAll('.bk-form'),function(fm){var fi=fm.querySelector('.bk-in'),fo=fm.querySelector('.bk-out'),vi=fm.querySelector('.bk-in-v'),vo=fm.querySelector('.bk-out-v');function sh(){vi.textContent=fi.value?lab(d(fi.value)):'Add date';vo.textContent=fo.value?lab(d(fo.value)):'Add date'}fi.min=f(t);fi.value=f(a0);fo.value=f(b0);fo.min=f(new Date(a0.getTime()+864e5));sh();fi.addEventListener('change',function(){if(!fi.value){sh();return}var x=d(fi.value);x.setDate(x.getDate()+1);fo.min=f(x);if(!fo.value||d(fo.value)<=d(fi.value))fo.value=f(new Date(x.getTime()+2*864e5));sh()});fo.addEventListener('change',sh);fm.addEventListener('submit',function(e){e.preventDefault();var ad=+fm.querySelector('.bk-ad').value,ch=+fm.querySelector('.bk-ch').value;if(api){try{if(fi.value)api.setStartDate(d(fi.value));if(fo.value)api.setEndDate(d(fo.value));api.setAdultCount(ad);api.setChildCount(ch)}catch(err){}api.open()}else{window.open('https://app.mews.com/distributor/'+CID,'_blank','noopener')}})});if(window.Mews&&Mews.Distributor){Mews.Distributor({configurationIds:[CID],openElements:'.distributor-open'},function(x){api=x})}})();</script>
+<script>/* GH_MEWS_DATES: the date fields open Mews' own calendar, which greys out unavailable nights on our current Mews plan.
+   Set to false to go back to the site's own calendar (needs the Mews Booking Engine API enabled on the subscription). */
+window.GH_MEWS_DATES=true;
+(function(){var CID='564ce04f-72aa-4fa6-819a-b2b300de21ad',api=null;var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];function d(v){var p=v.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}function f(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}function lab(x){return W[x.getDay()]+', '+M[x.getMonth()]+' '+x.getDate()}var t=new Date();t.setHours(0,0,0,0);var a0=new Date(t);a0.setDate(a0.getDate()+((5-a0.getDay()+7)%7||7));var b0=new Date(a0);b0.setDate(b0.getDate()+3);[].forEach.call(document.querySelectorAll('.bk-form'),function(fm){var fi=fm.querySelector('.bk-in'),fo=fm.querySelector('.bk-out'),vi=fm.querySelector('.bk-in-v'),vo=fm.querySelector('.bk-out-v');function sh(){vi.textContent=fi.value?lab(d(fi.value)):'Add date';vo.textContent=fo.value?lab(d(fo.value)):'Add date'}fi.min=f(t);if(!window.GH_MEWS_DATES){fi.value=f(a0);fo.value=f(b0)}fo.min=f(new Date(a0.getTime()+864e5));sh();fi.addEventListener('change',function(){if(!fi.value){sh();return}var x=d(fi.value);x.setDate(x.getDate()+1);fo.min=f(x);if(!fo.value||d(fo.value)<=d(fi.value))fo.value=f(new Date(x.getTime()+2*864e5));sh()});fo.addEventListener('change',sh);fm.addEventListener('submit',function(e){e.preventDefault();var ad=+fm.querySelector('.bk-ad').value,ch=+fm.querySelector('.bk-ch').value;if(api){try{if(fi.value)api.setStartDate(d(fi.value));if(fo.value)api.setEndDate(d(fo.value));api.setAdultCount(ad);api.setChildCount(ch)}catch(err){}api.open()}else{window.open('https://app.mews.com/distributor/'+CID,'_blank','noopener')}})});if(window.Mews&&Mews.Distributor){Mews.Distributor({configurationIds:[CID],openElements:'.distributor-open'},function(x){api=x;window.ghMewsApi=x})}})();</script>
 <script>
 /* align the slide dashes with the baseline of the hero body copy's last line */
 (function(){var h=document.querySelector('.c-hero'),d=h&&h.querySelector('.hero-dash'),l=h&&h.querySelector('.hero-copy .lead');if(!d||!l)return;
@@ -2432,19 +2435,25 @@ place();addEventListener('resize',place);if(document.fonts&&document.fonts.ready
   window.addEventListener('resize',function(){if(!pop.hidden)render()});
   window.addEventListener('scroll',function(){if(!pop.hidden)place()},{passive:true});
 
+  function openMews(fm){
+    var a=window.ghMewsApi,ad=fm.querySelector('.bk-ad'),ch=fm.querySelector('.bk-ch');
+    if(!a){window.open('https://app.mews.com/distributor/'+CFG,'_blank','noopener');return}
+    try{if(ad)a.setAdultCount(+ad.value);if(ch)a.setChildCount(+ch.value)}catch(err){}
+    a.open();
+  }
   forms.forEach(function(fm){
     [['.bk-in','in'],['.bk-out','out']].forEach(function(p){
       var inp=fm.querySelector(p[0]);if(!inp)return;
       inp.type='hidden'; /* replace the browser's date picker with ours */
       var spec=inp.closest('.spec');if(!spec)return;
       spec.setAttribute('role','button');spec.setAttribute('tabindex','0');
-      function go(e){e.preventDefault();e.stopPropagation();if(!pop.hidden&&cur===fm&&mode===p[1]){close();return}open(fm,p[1])}
+      function go(e){e.preventDefault();e.stopPropagation();if(window.GH_MEWS_DATES){openMews(fm);return}if(!pop.hidden&&cur===fm&&mode===p[1]){close();return}open(fm,p[1])}
       spec.addEventListener('click',go);
       spec.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go(e)});
     });
   });
   /* warm the cache so greyed-out nights are ready on first open */
-  loadRange(today);
+  if(!window.GH_MEWS_DATES)loadRange(today);
 })();
 </script><style id="gh-guests-css">
 .ghg{position:absolute;z-index:1000;background:#f3ece5;color:#2f2b28;border:1px solid #916b49;box-shadow:0 18px 50px rgba(40,30,22,.18);padding:18px 22px 14px;width:260px;max-width:calc(100vw - 24px);font-family:var(--sans,"Helvetica Neue",Arial,sans-serif)}
